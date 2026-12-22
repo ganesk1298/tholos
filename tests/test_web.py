@@ -865,6 +865,14 @@ def test_markdown_renderer():
     assert "<li><em>italic</em></li>" in web.markdown("- *italic*")
     assert "<strong>bold</strong>" in html_out
     assert "<em>it</em>" in html_out and "<code>code</code>" in html_out
+    mixed = web.markdown("`**bold**` **bold** `*it*` *it* `[l](https://x.y)` [l](https://x.y)")
+    assert "<code>**bold**</code> <strong>bold</strong>" in mixed
+    assert "<code>*it*</code> <em>it</em>" in mixed
+    assert (
+        '<code>[l](https://x.y)</code> <a href="https://x.y" rel="noopener noreferrer">l</a>'
+        in mixed
+    )
+    assert "<code>&lt;tag&gt;</code>" in web.markdown("`<tag>`")
     assert "<pre><code>" in html_out and "&lt;x&gt;" in html_out
     assert '<a href="https://x.y" rel="noopener noreferrer">l</a>' in html_out
     assert "<script>" not in web.markdown("<script>alert(1)</script>")

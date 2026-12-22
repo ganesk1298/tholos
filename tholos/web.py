@@ -103,14 +103,22 @@ def markdown(text: str) -> str:
 
 
 def _inline(text: str) -> str:
-    text = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", text)
+    # Input is HTML-escaped, so literal tags cannot collide with these markers.
+    spans: list[str] = []
+
+    def protect(match: re.Match[str]) -> str:
+        spans.append(match[1])
+        return f"<code:{len(spans) - 1}>"
+
+    text = re.sub(r"`([^`\n]+)`", protect, text)
     text = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*\n]+)\*", r"<em>\1</em>", text)
-    return re.sub(
+    text = re.sub(
         r"\[([^]\n]+)\]\((https?://[^\s)]+)\)",
         r'<a href="\2" rel="noopener noreferrer">\1</a>',
         text,
     )
+    return re.sub(r"<code:(\d+)>", lambda m: f"<code>{spans[int(m[1])]}</code>", text)
 
 
 def _sign(secret: str, payload: str) -> str:
